@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6feb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FinanceC">
+  <title>FinanceC</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <h1>FinanceC</h1>
+    <button id="btn-tema" class="tema" data-action="alternar-tema" aria-label="Alternar modo escuro">🌙</button>
+  </header>
+
+  <main>
+    <section class="page" id="page-novo"></section>
+    <section class="page" id="page-emprestimos" hidden></section>
+    <section class="page" id="page-resumo" hidden></section>
+    <section class="page" id="page-gastos" hidden></section>
+    <section class="page" id="page-apagar" hidden></section>
+    <section class="page" id="page-fixos" hidden></section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <nav class="barra">
+    <button data-page="novo" class="ativo">➕<span>Novo</span></button>
+    <button data-page="fixos">🔁<span>Fixos</span></button>
+    <button data-page="gastos">🧾<span>Gastos</span></button>
+    <button data-page="resumo">📊<span>Resumo</span></button>
+    <button data-page="emprestimos">🤝<span>Empréstimo</span></button>
+    <button data-page="apagar">💸<span>A pagar</span></button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

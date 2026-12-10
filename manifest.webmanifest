@@ -1,0 +1,14 @@
+{
+  "name": "FinanceC",
+  "short_name": "FinanceC",
+  "description": "Controle financeiro pessoal",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1f6feb",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
