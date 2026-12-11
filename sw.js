@@ -1,4 +1,4 @@
-const CACHE = 'financec-v9'; // mudar a versão sempre que os arquivos do app mudarem
+const CACHE = 'financec-v10'; // mudar a versão sempre que os arquivos do app mudarem
 const ARQUIVOS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {

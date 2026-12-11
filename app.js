@@ -154,6 +154,10 @@ function renderNovo() {
         <input name="coisaNova" placeholder="Ex.: Presente">
       </label>
 
+      <label>Descrição (opcional)
+        <input name="nota" placeholder="Lembrete ou detalhe" value="${g ? esc(g.nota || '') : ''}">
+      </label>
+
       <fieldset>
         <legend>Alguém vai pagar?</legend>
         <div class="opcoes">
@@ -247,6 +251,7 @@ function salvarGasto(form) {
     data: f.get('data'),
     lugar,
     estabelecimento: LUGARES_COM_ESTAB.includes(lugar) ? (f.get('estabelecimento') || '').trim() : '',
+    nota: (f.get('nota') || '').trim(),
     coisa,
     alguemPaga,
     quemPaga: alguemPaga ? (f.get('quemPaga') || '').trim() : '',
@@ -275,7 +280,7 @@ function renderEmprestimos() {
   const lista = [...state.emprestimos].sort((a, b) => b.data.localeCompare(a.data));
 
   page.innerHTML = `
-    <h2>Dinheiro emprestado</h2>
+    <h2>A receber</h2>
     <form id="form-emprestimo" class="card">
       <label>Valor (R$)
         <input name="valor" inputmode="decimal" required placeholder="0,00">
@@ -285,6 +290,9 @@ function renderEmprestimos() {
       </label>
       <label>Com quem
         <input name="comQuem" required placeholder="Ex.: João">
+      </label>
+      <label>Descrição (opcional)
+        <input name="nota" placeholder="Lembrete ou detalhe">
       </label>
       <fieldset>
         <legend>Forma de pagamento</legend>
@@ -306,7 +314,7 @@ function renderEmprestimos() {
           <div>
             <strong>${esc(e.comQuem)}</strong>
             <span class="badge ${e.devolvido ? 'ok' : 'alerta'}">${e.devolvido ? 'devolvido' : 'em aberto'}</span>
-            <small>${fmtData(e.data)} · ${PAGAMENTOS[e.pagamento] || ''}${e.parcelas > 1 ? ` · ${e.parcelas}x` : ''}</small>
+            <small>${fmtData(e.data)} · ${PAGAMENTOS[e.pagamento] || ''}${e.parcelas > 1 ? ` · ${e.parcelas}x` : ''}${e.nota ? ' · ' + esc(e.nota) : ''}</small>
           </div>
           <div class="acoes">
             <span class="valor">${brl(e.valor)}</span>
@@ -336,12 +344,13 @@ function salvarEmprestimo(form) {
     valor,
     data: f.get('data'),
     comQuem: (f.get('comQuem') || '').trim(),
+    nota: (f.get('nota') || '').trim(),
     pagamento,
     parcelas: pagamento === 'credito' ? Math.max(1, parseInt(f.get('parcelas'), 10) || 1) : 1,
     devolvido: false
   });
   salvar();
-  toast('Empréstimo registrado.');
+  toast('Registro salvo.');
   renderEmprestimos();
 }
 
@@ -442,6 +451,7 @@ function montarResumoTexto(mes) {
       PAGAMENTOS[g.pagamento] || ''
     ];
     if (parcelasDe(g) > 1) partes.push(`${parcelasDe(g)}x de ${brl(valorNoMes(g))} (total ${brl(g.valor)})`);
+    if (g.nota) partes.push(g.nota);
     if (g.alguemPaga) partes.push(g.jaPagou ? 'pago por ' + (g.quemPaga || '?') : 'a receber de ' + (g.quemPaga || '?'));
     linhas.push('- ' + partes.join(' | '));
   });
@@ -592,7 +602,7 @@ function renderGastos() {
           <div>
             <strong>${esc(g.lugar)}${g.estabelecimento ? ` · ${esc(g.estabelecimento)}` : ''}</strong>
             ${badgeReceber}
-            <small>${fmtData(g.data)} · ${esc(g.coisa)} · ${PAGAMENTOS[g.pagamento] || ''}${parcela}</small>
+            <small>${fmtData(g.data)} · ${esc(g.coisa)} · ${PAGAMENTOS[g.pagamento] || ''}${parcela}${g.nota ? ' · ' + esc(g.nota) : ''}</small>
           </div>
           <div class="acoes">
             <span class="valor">${brl(valorNoMes(g))}</span>
@@ -637,6 +647,7 @@ function fixoComoGasto(f, ym) {
     lugar: f.lugar,
     estabelecimento: '',
     coisa: f.descricao,
+    nota: f.nota || '',
     alguemPaga: false,
     quemPaga: '',
     jaPagou: false,
@@ -657,6 +668,7 @@ function aPagarComoGasto(x) {
     lugar: 'A pagar',
     estabelecimento: '',
     coisa: `${x.descricao} (${x.paraQuem})`,
+    nota: x.nota || '',
     alguemPaga: false,
     quemPaga: '',
     jaPagou: false,
@@ -688,6 +700,9 @@ function renderFixos() {
     <form id="form-fixo" class="card">
       <label>O que
         <input name="descricao" required placeholder="Ex.: Netflix">
+      </label>
+      <label>Descrição (opcional)
+        <input name="nota" placeholder="Lembrete ou detalhe">
       </label>
       <label>Lugar
         <select name="lugar">
@@ -732,7 +747,7 @@ function renderFixos() {
           <div>
             <strong>${esc(f.descricao)}</strong>
             <span class="badge ${ativoAgora ? 'ok' : ''}">${ativoAgora ? 'ativo' : 'inativo'}</span>
-            <small>dia ${f.dia} · desde ${fmtMesCurto(f.inicio)} · ${periodo} · ${esc(f.lugar)} · ${PAGAMENTOS[f.pagamento] || ''}</small>
+            <small>${f.nota ? esc(f.nota) + ' · ' : ''}dia ${f.dia} · desde ${fmtMesCurto(f.inicio)} · ${periodo} · ${esc(f.lugar)} · ${PAGAMENTOS[f.pagamento] || ''}</small>
           </div>
           <div class="acoes">
             <span class="valor">${brl(f.valor)}</span>
@@ -764,6 +779,7 @@ function salvarFixo(form) {
   state.fixos.push({
     id: uid(),
     descricao: (f.get('descricao') || '').trim(),
+    nota: (f.get('nota') || '').trim(),
     lugar,
     valor,
     dia,
@@ -795,6 +811,9 @@ function renderAPagar() {
       <label>Para quem
         <input name="paraQuem" required placeholder="Ex.: João">
       </label>
+      <label>Descrição (opcional)
+        <input name="nota" placeholder="Lembrete ou detalhe">
+      </label>
       <label>Valor (R$)
         <input name="valor" inputmode="decimal" required placeholder="0,00">
       </label>
@@ -823,7 +842,7 @@ function renderAPagar() {
           <div>
             <strong>${esc(x.descricao)} · ${esc(x.paraQuem)}</strong>
             <span class="badge ${x.pago ? 'ok' : 'alerta'}">${x.pago ? 'pago' : 'em aberto'}</span>
-            <small>vence/registrado em ${fmtData(x.data)}${x.pago && x.dataPagamento ? ` · pago em ${fmtData(x.dataPagamento)} (entra no resumo)` : ' · ainda não entra no resumo'}</small>
+            <small>${x.nota ? esc(x.nota) + ' · ' : ''}vence/registrado em ${fmtData(x.data)}${x.pago && x.dataPagamento ? ` · pago em ${fmtData(x.dataPagamento)} (entra no resumo)` : ' · ainda não entra no resumo'}</small>
           </div>
           <div class="acoes">
             <span class="valor">${brl(x.valor)}</span>
@@ -843,6 +862,7 @@ function salvarAPagar(form) {
     id: uid(),
     descricao: (f.get('descricao') || '').trim(),
     paraQuem: (f.get('paraQuem') || '').trim(),
+    nota: (f.get('nota') || '').trim(),
     valor,
     data: f.get('data'),
     pagamento: f.get('pagamento') || 'debito',
@@ -983,10 +1003,10 @@ document.addEventListener('click', e => {
   }
 
   if (acao === 'apagar-emprestimo') {
-    if (!confirm('Apagar este empréstimo?')) return;
+    if (!confirm('Apagar este registro de A receber?')) return;
     state.emprestimos = state.emprestimos.filter(x => x.id !== id);
     salvar();
-    toast('Empréstimo apagado.');
+    toast('Registro apagado.');
     return renderEmprestimos();
   }
 });
